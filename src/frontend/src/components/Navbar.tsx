@@ -8,6 +8,7 @@ import { useAuth } from "../contexts/AuthContext";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/tools", label: "Tools" },
+  { to: "/study", label: "Study" },
   { to: "/features", label: "Features" },
   { to: "/contact", label: "Contact" },
 ];
@@ -34,9 +35,9 @@ export default function Navbar() {
             className="flex items-center gap-2.5 group"
           >
             <img
-              src="/assets/generated/cyber-protect-ai-logo-transparent.dim_200x200.png"
+              src="/assets/uploads/img_20260327_122423-019d2e12-f49a-72cc-802e-1d06bea9f9fd-1.jpg"
               alt="Cyber Protect AI Logo"
-              className="w-8 h-8 object-contain"
+              className="w-8 h-8 object-contain rounded-xl"
             />
             <span className="font-display font-bold text-foreground text-lg">
               Cyber Protect <span className="text-cyan">AI</span>

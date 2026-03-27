@@ -64,9 +64,9 @@ export default function LoginPage() {
               }}
             >
               <img
-                src="/assets/generated/cyber-protect-ai-logo-transparent.dim_200x200.png"
+                src="/assets/uploads/img_20260327_122423-019d2e12-f49a-72cc-802e-1d06bea9f9fd-1.jpg"
                 alt="Cyber Protect AI Logo"
-                className="w-14 h-14 object-contain"
+                className="w-14 h-14 object-contain rounded-xl"
               />
             </div>
             <h1 className="font-display text-2xl font-bold text-foreground">

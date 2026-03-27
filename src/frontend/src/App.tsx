@@ -13,6 +13,7 @@ import ContactPage from "./pages/ContactPage";
 import FeaturesPage from "./pages/FeaturesPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
+import StudyPage from "./pages/StudyPage";
 import ToolsDashboard from "./pages/ToolsDashboard";
 
 function ProtectedLayout() {
@@ -71,6 +72,12 @@ const toolsRoute = createRoute({
   component: ToolsDashboard,
 });
 
+const studyRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/study",
+  component: StudyPage,
+});
+
 const featuresRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/features",
@@ -88,6 +95,7 @@ const routeTree = rootRoute.addChildren([
   protectedRoute.addChildren([
     homeRoute,
     toolsRoute,
+    studyRoute,
     featuresRoute,
     contactRoute,
   ]),

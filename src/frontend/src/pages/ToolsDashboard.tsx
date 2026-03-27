@@ -6,6 +6,7 @@ import {
   Bug,
   ExternalLink,
   Filter,
+  Globe,
   Link2,
   Mail,
   Search,
@@ -117,6 +118,14 @@ const aiTools = [
     description: "Verify email validity, spam risk, and domain reputation",
     placeholder: "user@domain.com",
     toolType: "email" as const,
+  },
+  {
+    icon: <Globe className="w-5 h-5" />,
+    title: "IP Reputation Check",
+    description:
+      "Check any IP address for abuse reports, threat score, and geolocation via AbuseIPDB",
+    placeholder: "e.g. 192.168.1.1 or 8.8.8.8",
+    toolType: "ip" as const,
   },
 ];
 
