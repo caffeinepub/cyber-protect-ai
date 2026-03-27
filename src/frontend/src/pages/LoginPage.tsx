@@ -14,11 +14,19 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const switchMode = (m: "login" | "signup") => {
+    setMode(m);
+    setError("");
+    setSuccess("");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSuccess("");
     setLoading(true);
     await new Promise((r) => setTimeout(r, 600));
     if (mode === "login") {
@@ -36,14 +44,22 @@ export default function LoginPage() {
         return;
       }
       const ok = signup(name, email, password);
-      if (!ok) setError("An account with this email already exists.");
+      if (!ok) {
+        setError("An account with this email already exists.");
+      } else {
+        // Switch to login with pre-filled email so user can log in immediately
+        setSuccess("Account created! Now log in with your credentials.");
+        setMode("login");
+        setName("");
+        setPassword("");
+        // Keep email so user does not have to retype it
+      }
     }
     setLoading(false);
   };
 
   return (
     <div className="min-h-screen bg-background cyber-grid flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Animated glow orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-[oklch(0.78_0.15_210/0.06)] blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-[oklch(0.55_0.18_295/0.06)] blur-3xl pointer-events-none" />
 
@@ -54,7 +70,6 @@ export default function LoginPage() {
         className="w-full max-w-md"
       >
         <div className="glass-card neon-border rounded-2xl p-8 scan-line">
-          {/* Logo */}
           <div className="flex flex-col items-center mb-8">
             <div
               className="flex items-center justify-center w-20 h-20 rounded-2xl mb-4 animate-pulse-glow"
@@ -77,7 +92,6 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Toggle */}
           <div
             className="flex rounded-xl p-1 mb-6"
             style={{ background: "oklch(0.12 0.02 250)" }}
@@ -86,10 +100,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 key={m}
-                onClick={() => {
-                  setMode(m);
-                  setError("");
-                }}
+                onClick={() => switchMode(m)}
                 data-ocid={`auth.${m}_tab`}
                 className={`flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 ${
                   mode === m
@@ -169,11 +180,10 @@ export default function LoginPage() {
                     data-ocid="auth.password_input"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
                     className="pl-10 pr-10 bg-input border-border focus:border-[oklch(0.78_0.15_210)] text-foreground"
                     required
                   />
-
                   <button
                     type="button"
                     onClick={() => setShowPw(!showPw)}
@@ -187,6 +197,16 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              {success && (
+                <motion.p
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-sm text-green-400 bg-green-400/10 border border-green-400/20 rounded-lg px-3 py-2"
+                >
+                  \u2713 {success}
+                </motion.p>
+              )}
 
               {error && (
                 <motion.p
@@ -222,14 +242,10 @@ export default function LoginPage() {
             </motion.form>
           </AnimatePresence>
 
-          {/* Credits */}
           <div className="mt-8 pt-6 border-t border-border/40">
             <p className="text-center text-xs text-muted-foreground/60 leading-relaxed">
               Created by{" "}
-              <span
-                className="text-[oklch(0.78_0.15_210/0.8)]"
-                style={{ color: "oklch(0.78 0.15 210 / 0.8)" }}
-              >
+              <span style={{ color: "oklch(0.78 0.15 210 / 0.8)" }}>
                 Yuvaraj V
               </span>
               {" | "}

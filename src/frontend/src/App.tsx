@@ -8,6 +8,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import ChatBot from "./components/ChatBot";
+import CookieBanner from "./components/CookieBanner";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import ContactPage from "./pages/ContactPage";
 import FeaturesPage from "./pages/FeaturesPage";
@@ -38,6 +39,7 @@ const rootRoute = createRootRoute({
     <>
       <Outlet />
       <Toaster />
+      <CookieBanner />
     </>
   ),
 });

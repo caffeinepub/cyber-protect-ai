@@ -21,10 +21,14 @@ export default function Navbar() {
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 border-b border-border/50"
+      className="fixed top-0 left-0 right-0 z-50"
       style={{
-        background: "oklch(0.10 0.02 250 / 0.9)",
-        backdropFilter: "blur(20px)",
+        background: "oklch(0.08 0.02 250 / 0.92)",
+        backdropFilter: "blur(24px)",
+        WebkitBackdropFilter: "blur(24px)",
+        borderBottom: "1px solid oklch(0.78 0.18 210 / 0.2)",
+        boxShadow:
+          "0 1px 0 oklch(0.78 0.18 210 / 0.1), 0 4px 20px oklch(0.08 0.02 250 / 0.8)",
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,13 +38,26 @@ export default function Navbar() {
             data-ocid="nav.home_link"
             className="flex items-center gap-2.5 group"
           >
-            <img
-              src="/assets/uploads/img_20260327_122423-019d2e12-f49a-72cc-802e-1d06bea9f9fd-1.jpg"
-              alt="Cyber Protect AI Logo"
-              className="w-8 h-8 object-contain rounded-xl"
-            />
-            <span className="font-display font-bold text-foreground text-lg">
-              Cyber Protect <span className="text-cyan">AI</span>
+            <div className="relative">
+              <img
+                src="/assets/uploads/img_20260327_122423-019d2e12-f49a-72cc-802e-1d06bea9f9fd-1.jpg"
+                alt="Cyber Protect AI Logo"
+                className="w-8 h-8 object-contain rounded-xl transition-all duration-300 group-hover:shadow-[0_0_12px_oklch(0.78_0.18_210/0.7)]"
+              />
+            </div>
+            <span
+              className="font-display font-bold text-lg transition-all duration-300"
+              style={{ color: "oklch(0.94 0.01 240)" }}
+            >
+              Cyber Protect{" "}
+              <span
+                style={{
+                  color: "oklch(0.78 0.18 210)",
+                  textShadow: "0 0 12px oklch(0.78 0.18 210 / 0.7)",
+                }}
+              >
+                AI
+              </span>
             </span>
           </Link>
 
@@ -51,11 +68,19 @@ export default function Navbar() {
                 key={link.to}
                 to={link.to}
                 data-ocid={`nav.${link.label.toLowerCase()}_link`}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                   pathname === link.to
-                    ? "text-cyan bg-[oklch(0.78_0.15_210/0.1)]"
+                    ? "text-cyan"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 }`}
+                style={
+                  pathname === link.to
+                    ? {
+                        background: "oklch(0.78 0.18 210 / 0.1)",
+                        textShadow: "0 0 8px oklch(0.78 0.18 210 / 0.6)",
+                      }
+                    : undefined
+                }
               >
                 {link.label}
               </Link>
@@ -74,7 +99,7 @@ export default function Navbar() {
               size="sm"
               data-ocid="nav.logout_button"
               onClick={logout}
-              className="border-border text-muted-foreground hover:text-foreground hover:border-[oklch(0.78_0.15_210)] gap-2"
+              className="border-border text-muted-foreground hover:text-foreground hover:border-[oklch(0.78_0.18_210)] hover:shadow-[0_0_8px_oklch(0.78_0.18_210/0.3)] gap-2 transition-all duration-200"
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -83,7 +108,7 @@ export default function Navbar() {
 
           <button
             type="button"
-            className="md:hidden text-foreground p-2"
+            className="md:hidden text-foreground p-2 rounded-lg transition-all duration-200 hover:bg-muted"
             onClick={() => setOpen(!open)}
             data-ocid="nav.mobile_toggle"
           >
@@ -98,8 +123,11 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-border/50 overflow-hidden"
-            style={{ background: "oklch(0.10 0.02 250 / 0.97)" }}
+            className="md:hidden overflow-hidden"
+            style={{
+              background: "oklch(0.08 0.02 250 / 0.98)",
+              borderTop: "1px solid oklch(0.78 0.18 210 / 0.2)",
+            }}
           >
             <div className="px-4 py-4 space-y-1">
               {navLinks.map((link) => (
@@ -108,9 +136,9 @@ export default function Navbar() {
                   to={link.to}
                   onClick={() => setOpen(false)}
                   data-ocid={`nav.mobile_${link.label.toLowerCase()}_link`}
-                  className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  className={`block px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                     pathname === link.to
-                      ? "text-cyan bg-[oklch(0.78_0.15_210/0.1)]"
+                      ? "text-cyan bg-[oklch(0.78_0.18_210/0.1)]"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >

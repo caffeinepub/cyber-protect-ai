@@ -112,7 +112,6 @@ async function runVirusTotalURL(
   apiKey: string,
   url: string,
 ): Promise<AnalysisResult> {
-  // Submit URL
   const formBody = new URLSearchParams();
   formBody.append("url", url);
   const submitRes = await fetch("https://www.virustotal.com/api/v3/urls", {
@@ -129,7 +128,6 @@ async function runVirusTotalURL(
   const analysisId: string = submitData.data?.id;
   if (!analysisId) throw new Error("No analysis ID returned");
 
-  // Poll result
   await new Promise((r) => setTimeout(r, 3000));
   const resultRes = await fetch(
     `https://www.virustotal.com/api/v3/analyses/${analysisId}`,
@@ -309,15 +307,15 @@ export default function AIToolCard({
   return (
     <div
       data-ocid={`ai_tools.item.${index}`}
-      className="glass-card neon-border rounded-2xl p-6 flex flex-col gap-4"
+      className="glass-card neon-border tool-card-hover rounded-2xl p-6 flex flex-col gap-4"
     >
       <div className="flex items-start gap-3">
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group-hover:scale-110"
           style={{
             background:
-              "linear-gradient(135deg, oklch(0.78 0.15 210 / 0.15), oklch(0.55 0.18 295 / 0.15))",
-            color: "oklch(0.78 0.15 210)",
+              "linear-gradient(135deg, oklch(0.78 0.18 210 / 0.15), oklch(0.55 0.22 295 / 0.15))",
+            color: "oklch(0.78 0.18 210)",
           }}
         >
           {icon}
@@ -352,7 +350,7 @@ export default function AIToolCard({
             type="button"
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 shrink-0 border-border text-muted-foreground hover:text-cyan hover:border-[oklch(0.78_0.15_210)]"
+            className="px-3 shrink-0 border-border text-muted-foreground hover:text-cyan hover:border-[oklch(0.78_0.18_210)]"
             title="Upload file to scan"
           >
             <Upload className="w-4 h-4" />
@@ -376,16 +374,16 @@ export default function AIToolCard({
         <div
           className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
           style={{
-            background: "oklch(0.78 0.15 210 / 0.07)",
-            border: "1px solid oklch(0.78 0.15 210 / 0.2)",
+            background: "oklch(0.78 0.18 210 / 0.07)",
+            border: "1px solid oklch(0.78 0.18 210 / 0.2)",
           }}
         >
           <Upload
             className="w-3.5 h-3.5 shrink-0"
-            style={{ color: "oklch(0.78 0.15 210)" }}
+            style={{ color: "oklch(0.78 0.18 210)" }}
           />
           <span className="text-muted-foreground truncate">
-            <span style={{ color: "oklch(0.78 0.15 210)" }}>File ready:</span>{" "}
+            <span style={{ color: "oklch(0.78 0.18 210)" }}>File ready:</span>{" "}
             {uploadedFile.name}
           </span>
           <button
@@ -408,18 +406,18 @@ export default function AIToolCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             data-ocid={`ai_tools.${toolType}_loading_state`}
-            className="rounded-xl p-4 text-sm"
+            className="rounded-xl p-4 text-sm scan-line"
             style={{
-              background: "oklch(0.78 0.15 210 / 0.05)",
-              border: "1px solid oklch(0.78 0.15 210 / 0.15)",
+              background: "oklch(0.78 0.18 210 / 0.05)",
+              border: "1px solid oklch(0.78 0.18 210 / 0.15)",
             }}
           >
             <div className="flex items-center gap-3">
               <div
                 className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
                 style={{
-                  borderColor: "oklch(0.78 0.15 210 / 0.3)",
-                  borderTopColor: "oklch(0.78 0.15 210)",
+                  borderColor: "oklch(0.78 0.18 210 / 0.3)",
+                  borderTopColor: "oklch(0.78 0.18 210)",
                 }}
               />
               <div>

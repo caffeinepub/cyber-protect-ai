@@ -3,17 +3,25 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Link } from "@tanstack/react-router";
 import {
+  Activity,
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Brain,
   Bug,
   CheckCircle2,
   ChevronRight,
+  Code,
+  Cpu,
   Eye,
   FileText,
+  Fish,
   Globe,
+  Link as LinkIcon,
   Loader2,
   Lock,
+  Mail,
+  Monitor,
   Search,
   Server,
   Shield,
@@ -27,29 +35,122 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import AIToolCard from "../components/AIToolCard";
 import Navbar from "../components/Navbar";
+import PasswordChecker from "../components/PasswordChecker";
+import VulnerabilityScanner from "../components/VulnerabilityScanner";
 
-const trendingTools = [
+const aiTools = [
+  {
+    icon: <Bug className="w-5 h-5" />,
+    title: "Malware Detection",
+    description:
+      "Scan files and hashes for malware using VirusTotal's 70+ engines",
+    placeholder: "Enter file hash or name to scan...",
+    toolType: "malware" as const,
+  },
+  {
+    icon: <LinkIcon className="w-5 h-5" />,
+    title: "Link Checker",
+    description: "Check URLs for threats, phishing, and malicious content",
+    placeholder: "Enter URL to check...",
+    toolType: "link" as const,
+  },
+  {
+    icon: <Fish className="w-5 h-5" />,
+    title: "Phishing Checker",
+    description: "Detect phishing attempts in emails and messages",
+    placeholder: "Paste email content or subject...",
+    toolType: "phishing" as const,
+  },
+  {
+    icon: <Mail className="w-5 h-5" />,
+    title: "Email Checker",
+    description: "Verify email addresses and check for spam risk",
+    placeholder: "Enter email address...",
+    toolType: "email" as const,
+  },
+  {
+    icon: <Globe className="w-5 h-5" />,
+    title: "IP Reputation Check",
+    description: "Check IP addresses for abuse reports via AbuseIPDB",
+    placeholder: "Enter IP address...",
+    toolType: "ip" as const,
+  },
+];
+
+const industryTools = [
   {
     name: "CrowdStrike Falcon",
+    icon: <Shield className="w-5 h-5" />,
     category: "Endpoint",
+    badge: "🔥 Hot",
     rating: 4.9,
     desc: "AI-native endpoint protection with real-time threat hunting and automated response.",
-    badge: "🔥 Hot",
+    url: "https://www.crowdstrike.com",
+  },
+  {
+    name: "SentinelOne",
+    icon: <Eye className="w-5 h-5" />,
+    category: "EDR",
+    badge: "⭐ Top Pick",
+    rating: 4.8,
+    desc: "Autonomous AI endpoint protection platform with real-time threat detection.",
+    url: "https://www.sentinelone.com",
   },
   {
     name: "Darktrace",
+    icon: <Brain className="w-5 h-5" />,
     category: "Network",
+    badge: "⚡ Trending",
     rating: 4.8,
     desc: "Self-learning AI that detects and responds to cyber threats across the entire enterprise.",
-    badge: "⚡ Trending",
+    url: "https://www.darktrace.com",
   },
   {
     name: "Microsoft Sentinel",
-    category: "Cloud",
+    icon: <Monitor className="w-5 h-5" />,
+    category: "Cloud SIEM",
+    badge: "🌟 Popular",
     rating: 4.7,
     desc: "Cloud-native SIEM and SOAR with intelligent security analytics and threat intelligence.",
-    badge: "🌟 Popular",
+    url: "https://azure.microsoft.com/products/microsoft-sentinel",
+  },
+  {
+    name: "Google Threat Intel",
+    icon: <Search className="w-5 h-5" />,
+    category: "Intelligence",
+    badge: "🔍 Deep Dive",
+    rating: 4.7,
+    desc: "Industry-leading threat intelligence powered by Google's global threat data.",
+    url: "https://cloud.google.com/security/products/threat-intelligence",
+  },
+  {
+    name: "Cycode",
+    icon: <Code className="w-5 h-5" />,
+    category: "AppSec",
+    badge: "🛡️ Dev-first",
+    rating: 4.6,
+    desc: "End-to-end application security platform for securing the software supply chain.",
+    url: "https://cycode.com",
+  },
+  {
+    name: "Palo Alto Cortex XDR",
+    icon: <Cpu className="w-5 h-5" />,
+    category: "XDR",
+    badge: "🚀 Enterprise",
+    rating: 4.8,
+    desc: "Extended detection and response platform unifying data across endpoint, network, and cloud.",
+    url: "https://www.paloaltonetworks.com/cortex/cortex-xdr",
+  },
+  {
+    name: "Darktrace Detect",
+    icon: <Activity className="w-5 h-5" />,
+    category: "AI Defense",
+    badge: "🤖 AI-Native",
+    rating: 4.7,
+    desc: "Autonomous AI system that learns normal network behavior and detects anomalies.",
+    url: "https://www.darktrace.com",
   },
 ];
 
@@ -95,9 +196,9 @@ const studyStages = [
     icon: <Shield className="w-6 h-6" />,
     title: "Intermediate",
     duration: "3–9 months",
-    color: "oklch(0.78 0.15 210)",
-    bgColor: "oklch(0.78 0.15 210 / 0.08)",
-    borderColor: "oklch(0.78 0.15 210 / 0.3)",
+    color: "oklch(0.78 0.18 210)",
+    bgColor: "oklch(0.78 0.18 210 / 0.08)",
+    borderColor: "oklch(0.78 0.18 210 / 0.3)",
     topics: [
       "Web Security & OWASP Top 10",
       "Capture The Flag (CTFs)",
@@ -109,9 +210,9 @@ const studyStages = [
     icon: <Target className="w-6 h-6" />,
     title: "Advanced",
     duration: "9–18 months",
-    color: "oklch(0.55 0.18 295)",
-    bgColor: "oklch(0.55 0.18 295 / 0.08)",
-    borderColor: "oklch(0.55 0.18 295 / 0.3)",
+    color: "oklch(0.55 0.22 295)",
+    bgColor: "oklch(0.55 0.22 295 / 0.08)",
+    borderColor: "oklch(0.55 0.22 295 / 0.3)",
     topics: ["Malware Analysis", "Red & Blue Team Ops", "Cloud Security"],
     ocid: "study.advanced",
   },
@@ -261,7 +362,6 @@ function scoreColor(score: number) {
   if (score <= 70) return "oklch(0.75 0.18 75)";
   return "oklch(0.65 0.22 25)";
 }
-
 function scoreLabel(score: number) {
   if (score < 30) return "Safe";
   if (score <= 70) return "Moderate Risk";
@@ -291,13 +391,11 @@ function WebsiteScanner() {
 
     const start = Date.now();
     const duration = 3000;
-
     timerRef.current = setInterval(() => {
       const elapsed = Date.now() - start;
       const pct = Math.min((elapsed / duration) * 100, 100);
       setProgress(pct);
       setMsgIdx(Math.floor((pct / 100) * (SCAN_MESSAGES.length - 1)));
-
       if (pct >= 100) {
         clearInterval(timerRef.current!);
         const generatedScore = Math.floor(Math.random() * 101);
@@ -330,36 +428,24 @@ function WebsiteScanner() {
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
       className="py-24 px-4"
-      style={{ background: "oklch(0.11 0.02 250)" }}
+      style={{ background: "oklch(0.10 0.02 250)" }}
     >
       <div className="max-w-4xl mx-auto">
-        {/* Heading */}
         <div className="text-center mb-12">
           <div className="flex items-center justify-center gap-2 mb-3">
             <Search
               className="w-5 h-5"
-              style={{ color: "oklch(0.78 0.15 210)" }}
+              style={{ color: "oklch(0.78 0.18 210)" }}
             />
             <span
               className="text-xs font-semibold uppercase tracking-widest"
-              style={{ color: "oklch(0.78 0.15 210)" }}
+              style={{ color: "oklch(0.78 0.18 210)" }}
             >
               Threat Analysis
             </span>
           </div>
           <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground mb-3">
-            Website{" "}
-            <span
-              style={{
-                background:
-                  "linear-gradient(135deg, oklch(0.78 0.15 210), oklch(0.55 0.18 295))",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              Security Scanner
-            </span>
+            Website <span className="neon-heading">Security Scanner</span>
           </h2>
           <p className="text-muted-foreground max-w-lg mx-auto">
             Instantly check any website for threats, vulnerabilities, and
@@ -367,7 +453,6 @@ function WebsiteScanner() {
           </p>
         </div>
 
-        {/* Input */}
         {!scanning && !results && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -378,7 +463,7 @@ function WebsiteScanner() {
               <div className="relative flex-1">
                 <Globe
                   className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
-                  style={{ color: "oklch(0.78 0.15 210)" }}
+                  style={{ color: "oklch(0.78 0.18 210)" }}
                 />
                 <input
                   data-ocid="scanner.url_input"
@@ -395,7 +480,7 @@ function WebsiteScanner() {
                     background: "oklch(0.14 0.025 250 / 0.8)",
                     border: urlError
                       ? "1px solid oklch(0.65 0.22 25 / 0.7)"
-                      : "1px solid oklch(0.78 0.15 210 / 0.25)",
+                      : "1px solid oklch(0.78 0.18 210 / 0.25)",
                     boxShadow: urlError
                       ? "0 0 8px oklch(0.65 0.22 25 / 0.3)"
                       : undefined,
@@ -424,7 +509,6 @@ function WebsiteScanner() {
           </motion.div>
         )}
 
-        {/* Scanning state */}
         <AnimatePresence>
           {scanning && (
             <motion.div
@@ -438,13 +522,13 @@ function WebsiteScanner() {
                 <div
                   className="w-20 h-20 rounded-full flex items-center justify-center animate-pulse-glow"
                   style={{
-                    background: "oklch(0.78 0.15 210 / 0.1)",
-                    border: "2px solid oklch(0.78 0.15 210 / 0.4)",
+                    background: "oklch(0.78 0.18 210 / 0.1)",
+                    border: "2px solid oklch(0.78 0.18 210 / 0.4)",
                   }}
                 >
                   <Loader2
                     className="w-9 h-9 animate-spin"
-                    style={{ color: "oklch(0.78 0.15 210)" }}
+                    style={{ color: "oklch(0.78 0.18 210)" }}
                   />
                 </div>
                 <div className="text-center">
@@ -453,7 +537,7 @@ function WebsiteScanner() {
                   </p>
                   <p
                     className="text-sm"
-                    style={{ color: "oklch(0.78 0.15 210)" }}
+                    style={{ color: "oklch(0.78 0.18 210)" }}
                   >
                     {SCAN_MESSAGES[msgIdx]}
                   </p>
@@ -469,7 +553,6 @@ function WebsiteScanner() {
           )}
         </AnimatePresence>
 
-        {/* Results */}
         <AnimatePresence>
           {results && !scanning && (
             <motion.div
@@ -481,7 +564,6 @@ function WebsiteScanner() {
               transition={{ duration: 0.5 }}
               className="flex flex-col gap-8"
             >
-              {/* Score Gauge */}
               <div className="glass-card neon-border rounded-2xl p-8 flex flex-col items-center gap-4">
                 <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                   Threat Score
@@ -526,7 +608,6 @@ function WebsiteScanner() {
                 </div>
               </div>
 
-              {/* Check Cards */}
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
                 {results.map((check, i) => {
                   const cfg = statusConfig[check.status];
@@ -566,7 +647,6 @@ function WebsiteScanner() {
                 })}
               </div>
 
-              {/* Scan Again */}
               <div className="flex justify-center">
                 <Button className="cyber-btn px-8 h-11 gap-2" onClick={reset}>
                   <Search className="w-4 h-4" /> Scan Again
@@ -585,16 +665,16 @@ export default function HomePage() {
     <div className="min-h-screen bg-background">
       <Navbar />
       <main>
-        {/* Hero */}
+        {/* ─── Hero ─── */}
         <section className="relative min-h-screen flex items-center justify-center cyber-grid overflow-hidden pt-16">
           <div className="absolute inset-0 pointer-events-none">
             <div
               className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full blur-3xl"
-              style={{ background: "oklch(0.78 0.15 210 / 0.05)" }}
+              style={{ background: "oklch(0.78 0.18 210 / 0.06)" }}
             />
             <div
               className="absolute top-1/2 left-1/3 w-80 h-80 rounded-full blur-3xl"
-              style={{ background: "oklch(0.55 0.18 295 / 0.06)" }}
+              style={{ background: "oklch(0.55 0.22 295 / 0.07)" }}
             />
           </div>
           <div className="max-w-5xl mx-auto px-4 text-center relative z-10">
@@ -606,29 +686,30 @@ export default function HomePage() {
               <Badge
                 className="mb-6 border text-xs font-semibold px-4 py-1.5"
                 style={{
-                  background: "oklch(0.78 0.15 210 / 0.1)",
-                  borderColor: "oklch(0.78 0.15 210 / 0.3)",
-                  color: "oklch(0.78 0.15 210)",
+                  background: "oklch(0.78 0.18 210 / 0.1)",
+                  borderColor: "oklch(0.78 0.18 210 / 0.3)",
+                  color: "oklch(0.78 0.18 210)",
                 }}
               >
                 🛡️ AI-Powered Protection · Next Generation
               </Badge>
               <h1 className="font-display font-bold text-5xl md:text-7xl text-foreground mb-6 leading-tight">
-                Next-Gen AI{" "}
-                <span
-                  style={{
-                    background:
-                      "linear-gradient(135deg, oklch(0.78 0.15 210), oklch(0.55 0.18 295))",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
-                  }}
-                >
-                  Cybersecurity
-                </span>
+                Next-Gen AI <span className="neon-heading">Cybersecurity</span>
                 <br />
                 Platform
               </h1>
+              <h2
+                className="font-bold text-2xl md:text-3xl max-w-3xl mx-auto mb-4 leading-snug"
+                style={{
+                  background:
+                    "linear-gradient(135deg, oklch(0.78 0.18 210), oklch(0.55 0.22 295))",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                AI-Powered Cybersecurity Tools to Protect Your Digital World
+              </h2>
               <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
                 Detect, Prevent, and Defend using Artificial Intelligence.
                 Enterprise-grade protection powered by machine learning and
@@ -649,7 +730,7 @@ export default function HomePage() {
                     data-ocid="home.start_free_button"
                     variant="outline"
                     size="lg"
-                    className="px-8 h-12 text-base border-border hover:border-[oklch(0.78_0.15_210)] hover:text-cyan gap-2"
+                    className="px-8 h-12 text-base border-border hover:border-[oklch(0.78_0.18_210)] hover:text-cyan gap-2"
                   >
                     Start Free <ArrowRight className="w-5 h-5" />
                   </Button>
@@ -659,10 +740,84 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Website Security Scanner */}
+        {/* ─── Website Security Scanner ─── */}
         <WebsiteScanner />
 
-        {/* Trending Tools */}
+        {/* ─── AI Security Tools ─── */}
+        <section
+          className="py-24 px-4 cyber-grid-dense"
+          style={{ background: "oklch(0.09 0.02 250)" }}
+        >
+          <div className="max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Shield
+                  className="w-5 h-5"
+                  style={{ color: "oklch(0.78 0.18 210)" }}
+                />
+                <span
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: "oklch(0.78 0.18 210)" }}
+                >
+                  AI-Powered
+                </span>
+              </div>
+              <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground">
+                AI <span className="neon-heading">Security Tools</span>
+              </h2>
+              <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
+                Real-time threat analysis powered by VirusTotal, AbuseIPDB, and
+                heuristic AI engines.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {aiTools.map((tool, i) => (
+                <motion.div
+                  key={tool.toolType}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <AIToolCard
+                    icon={tool.icon}
+                    title={tool.title}
+                    description={tool.description}
+                    placeholder={tool.placeholder}
+                    toolType={tool.toolType}
+                    index={i + 1}
+                  />
+                </motion.div>
+              ))}
+              {/* Website Vulnerability Scanner */}
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: aiTools.length * 0.08 }}
+              >
+                <VulnerabilityScanner index={aiTools.length + 1} />
+              </motion.div>
+              {/* Password Strength Checker */}
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: (aiTools.length + 1) * 0.08 }}
+              >
+                <PasswordChecker index={aiTools.length + 2} />
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Industry Tools ─── */}
         <section className="py-24 px-4">
           <div className="max-w-7xl mx-auto">
             <motion.div
@@ -674,59 +829,70 @@ export default function HomePage() {
               <div className="flex items-center justify-center gap-2 mb-3">
                 <TrendingUp
                   className="w-5 h-5"
-                  style={{ color: "oklch(0.78 0.15 210)" }}
+                  style={{ color: "oklch(0.78 0.18 210)" }}
                 />
                 <span
                   className="text-xs font-semibold uppercase tracking-widest"
-                  style={{ color: "oklch(0.78 0.15 210)" }}
+                  style={{ color: "oklch(0.78 0.18 210)" }}
                 >
                   Trending Now
                 </span>
               </div>
               <h2 className="font-display font-bold text-3xl md:text-4xl text-foreground">
-                Top AI Security Tools
+                Top AI Security{" "}
+                <span className="neon-heading">Industry Tools</span>
               </h2>
               <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
                 Most-used tools by security professionals worldwide this month.
               </p>
             </motion.div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {trendingTools.map((tool, i) => (
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {industryTools.map((tool, i) => (
                 <motion.div
                   key={tool.name}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ delay: i * 0.07 }}
                   data-ocid={`trending.item.${i + 1}`}
-                  className="glass-card neon-border rounded-2xl p-6 hover:shadow-neon-cyan transition-all duration-300 group"
+                  className="glass-card neon-border tool-card-hover rounded-2xl p-5 group"
                 >
-                  <div className="flex items-start justify-between mb-4">
-                    <span
-                      className="text-xs font-semibold px-3 py-1 rounded-full"
+                  <div className="flex items-start justify-between mb-3">
+                    <div
+                      className="w-9 h-9 rounded-lg flex items-center justify-center"
                       style={{
-                        background: "oklch(0.78 0.15 210 / 0.1)",
-                        color: "oklch(0.78 0.15 210)",
+                        background:
+                          "linear-gradient(135deg, oklch(0.78 0.18 210 / 0.15), oklch(0.55 0.22 295 / 0.15))",
+                        color: "oklch(0.78 0.18 210)",
                       }}
                     >
-                      {tool.category}
-                    </span>
+                      {tool.icon}
+                    </div>
                     <span className="text-xs text-muted-foreground">
                       {tool.badge}
                     </span>
                   </div>
-                  <h3 className="font-display font-bold text-lg text-foreground mb-2 group-hover:text-cyan transition-colors">
+                  <h3 className="font-display font-bold text-sm text-foreground mb-1 group-hover:text-cyan transition-colors">
                     {tool.name}
                   </h3>
-                  <p className="text-muted-foreground text-sm mb-4 leading-relaxed">
+                  <span
+                    className="text-xs font-semibold px-2 py-0.5 rounded-full mb-2 inline-block"
+                    style={{
+                      background: "oklch(0.78 0.18 210 / 0.1)",
+                      color: "oklch(0.78 0.18 210)",
+                    }}
+                  >
+                    {tool.category}
+                  </span>
+                  <p className="text-muted-foreground text-xs mb-3 leading-relaxed line-clamp-2">
                     {tool.desc}
                   </p>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((j) => (
                         <Star
                           key={j}
-                          className="w-4 h-4"
+                          className="w-3 h-3"
                           fill={
                             j <= Math.floor(tool.rating)
                               ? "oklch(0.78 0.18 55)"
@@ -739,15 +905,15 @@ export default function HomePage() {
                         {tool.rating}
                       </span>
                     </div>
-                    <Link to="/tools">
-                      <button
-                        type="button"
-                        className="text-xs font-semibold gap-1 flex items-center"
-                        style={{ color: "oklch(0.78 0.15 210)" }}
-                      >
-                        Details <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </Link>
+                    <a
+                      href={tool.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold flex items-center gap-1 transition-colors"
+                      style={{ color: "oklch(0.78 0.18 210)" }}
+                    >
+                      Visit <ArrowRight className="w-3 h-3" />
+                    </a>
                   </div>
                 </motion.div>
               ))}
@@ -755,7 +921,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Study Hub */}
+        {/* ─── Study Hub ─── */}
         <section
           className="py-24 px-4"
           style={{ background: "oklch(0.10 0.02 250)" }}
@@ -784,7 +950,7 @@ export default function HomePage() {
                 <span
                   style={{
                     background:
-                      "linear-gradient(135deg, oklch(0.65 0.16 160), oklch(0.78 0.15 210))",
+                      "linear-gradient(135deg, oklch(0.65 0.16 160), oklch(0.78 0.18 210))",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
@@ -832,7 +998,6 @@ export default function HomePage() {
                       {stage.duration}
                     </span>
                   </div>
-
                   <div>
                     <h3
                       className="font-display font-bold text-lg mb-0.5"
@@ -841,7 +1006,6 @@ export default function HomePage() {
                       {stage.title}
                     </h3>
                   </div>
-
                   <ul className="flex flex-col gap-1.5 flex-1">
                     {stage.topics.map((topic) => (
                       <li
@@ -856,7 +1020,6 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
-
                   <Link to="/study">
                     <Button
                       data-ocid={`${stage.ocid}.button`}
@@ -896,7 +1059,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Features Grid */}
+        {/* ─── Features Grid ─── */}
         <section
           className="py-24 px-4"
           style={{ background: "oklch(0.12 0.02 250)" }}
@@ -923,15 +1086,15 @@ export default function HomePage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="glass-card rounded-xl p-6 text-center hover:neon-border transition-all duration-300"
+                  className="glass-card tool-card-hover rounded-xl p-6 text-center"
                 >
                   <div className="flex justify-center mb-4">
                     <div
                       className="w-12 h-12 rounded-xl flex items-center justify-center"
                       style={{
                         background:
-                          "linear-gradient(135deg, oklch(0.78 0.15 210 / 0.15), oklch(0.55 0.18 295 / 0.15))",
-                        color: "oklch(0.78 0.15 210)",
+                          "linear-gradient(135deg, oklch(0.78 0.18 210 / 0.15), oklch(0.55 0.22 295 / 0.15))",
+                        color: "oklch(0.78 0.18 210)",
                       }}
                     >
                       {f.icon}

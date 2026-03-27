@@ -37,7 +37,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
     const account = accounts.find(
       (a: { email: string; password: string }) =>
-        a.email === email && a.password === password,
+        a.email.toLowerCase().trim() === email.toLowerCase().trim() &&
+        a.password === password,
     );
     if (account) {
       const u = { name: account.name, email: account.email };
@@ -53,13 +54,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const accounts = JSON.parse(
       localStorage.getItem("cyber_protect_accounts") || "[]",
     );
-    if (accounts.find((a: { email: string }) => a.email === email))
+    if (
+      accounts.find(
+        (a: { email: string }) =>
+          a.email.toLowerCase().trim() === email.toLowerCase().trim(),
+      )
+    )
       return false;
-    accounts.push({ name, email, password });
+    accounts.push({
+      name: name.trim(),
+      email: email.toLowerCase().trim(),
+      password,
+    });
     localStorage.setItem("cyber_protect_accounts", JSON.stringify(accounts));
-    const u = { name, email };
-    setUser(u);
-    localStorage.setItem("cyber_protect_user", JSON.stringify(u));
+    // Do NOT auto-login — user will log in manually after signup
     return true;
   };
 
